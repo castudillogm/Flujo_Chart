@@ -138,20 +138,29 @@
 
 			// UI Handlers
 			dashboardBtn.onclick = () => {
-				const auth = window.antigravityAuthService;
-				const user = auth ? auth.user : null;
-				let provider = 'google'; // Default
+				try {
+					const auth = window.antigravityAuthService;
+					const user = auth ? auth.user : null;
+					let provider = 'google';
 
-				if (user && user.providerData) {
-					const isMs = user.providerData.some(p => p.providerId === 'microsoft.com');
-					if (isMs) provider = 'onedrive';
-				}
+					if (user && user.providerData) {
+						const isMs = user.providerData.some(p => p.providerId === 'microsoft.com');
+						if (isMs) provider = 'onedrive';
+					}
 
-				// Try to open specific Drive picker via Drawio native UI
-				if (window.editorUi) {
-					window.editorUi.pickFile(provider);
-				} else if (window.antigravityDashboard) {
-					window.antigravityDashboard.show();
+					// Only try pickFile if editorUi is ready
+					if (window.editorUi && typeof window.editorUi.pickFile === 'function') {
+						window.editorUi.pickFile(provider);
+					} else if (window.antigravityDashboard) {
+						window.antigravityDashboard.show();
+					} else {
+						// Final fallback: show our custom dashboard if everything else fails
+						alert("Cargando explorador de archivos...");
+						if (window.antigravityDashboard) window.antigravityDashboard.show();
+					}
+				} catch (e) {
+					console.error("Dashboard Error:", e);
+					if (window.antigravityDashboard) window.antigravityDashboard.show();
 				}
 			};
 
